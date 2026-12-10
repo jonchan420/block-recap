@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Block Recap '26 · your NYC block's year in 311</title>
+<meta name="description" content="Your NYC block's 2026, recapped from 3.7 million 311 calls. Noise, rats, heat, and your block's personality.">
+<meta property="og:title" content="Block Recap '26">
+<meta property="og:description" content="Your NYC block's 2026, recapped from 3.7 million 311 calls. Type your zip. Meet your block.">
+<meta property="og:image" content="https://jonchan420.github.io/block-recap/og.png">
+<meta property="og:url" content="https://jonchan420.github.io/block-recap/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b12">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0b12; --ink:#f6f4ef; --muted:#a3a1b3; --hot:#ff3d7f; --sun:#ffd23f; --sky:#3dd6ff; --lime:#b6ff3d; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { background:var(--bg); color:var(--ink); font-family:Inter, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  body { min-height:100dvh; }
+  .display { font-family:"Archivo Black", Inter, sans-serif; letter-spacing:-0.02em; line-height:0.92; }
+  .mono { font-family:"JetBrains Mono", ui-monospace, monospace; }
+  button { font:inherit; cursor:pointer; }
+
+  /* ---------- home ---------- */
+  .home { max-width:560px; margin:0 auto; padding:28px 20px 60px; }
+  .tag { display:inline-flex; gap:8px; align-items:center; font-size:12px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--lime); box-shadow:0 0 12px var(--lime); animation:pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity:0.35; } }
+  .hero { margin:22px 0 18px; font-size:clamp(56px, 17vw, 104px); }
+  .hero span { display:block; }
+  .hero .y { background:linear-gradient(90deg, var(--hot), var(--sun)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lede { color:var(--muted); font-size:17px; line-height:1.45; margin-bottom:24px; }
+  .lede b { color:var(--ink); }
+  form.zipform { display:flex; gap:10px; }
+  .zipform input { flex:1; min-width:0; background:#17172a; border:2px solid #2a2a44; color:var(--ink); border-radius:16px; padding:18px; font-size:24px; font-family:"JetBrains Mono", monospace; letter-spacing:0.12em; outline:none; }
+  .zipform input:focus { border-color:var(--hot); }
+  .go { background:var(--ink); color:var(--bg); border:0; border-radius:16px; padding:0 22px; font-weight:800; font-size:17px; }
+  .go:active { transform:scale(0.97); }
+  .err { color:var(--hot); font-size:14px; min-height:20px; margin-top:8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .chip { background:#17172a; border:1px solid #2a2a44; color:var(--ink); border-radius:999px; padding:8px 12px; font-size:13px; }
+  .panel { margin-top:34px; background:#121220; border:1px solid #23233a; border-radius:20px; padding:18px; }
+  .panel h3 { font-size:13px; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .board { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .board li { display:grid; grid-template-columns:28px 1fr auto; gap:10px; align-items:center; padding:10px 12px; border-radius:12px; background:#17172a; cursor:pointer; }
+  .board li.flash { animation:flash 1.2s ease-out; }
+  @keyframes flash { from { background:#ff3d7f55; } to { background:#17172a; } }
+  .board .rk { font-family:"JetBrains Mono", monospace; color:var(--muted); font-size:13px; }
+  .board .nm { font-weight:600; font-size:15px; }
+  .board .sub { color:var(--muted); font-size:12px; }
+  .board .sc { font-family:"Archivo Black"; font-size:22px; }
+  .empty { color:var(--muted); font-size:14px; }
+  .ticker { margin-top:10px; font-size:13px; color:var(--muted); min-height:18px; }
+  .nerd summary { cursor:pointer; font-weight:600; }
+  .nerd p, .nerd li { color:var(--muted); font-size:14px; line-height:1.55; margin-top:8px; }
+  .nerd ol { padding-left:20px; }
+  .nerd code { font-family:"JetBrains Mono", monospace; font-size:12px; color:var(--ink); background:#1d1d33; padding:1px 5px; border-radius:5px; }
+  footer { margin-top:28px; color:var(--muted); font-size:12px; line-height:1.6; }
+  footer a { color:var(--ink); }
+
+  /* ---------- story ---------- */
+  .story { position:fixed; inset:0; z-index:10; display:none; background:#000; }
+  .story.on { display:block; }
+  .bars { position:absolute; top:max(12px, env(safe-area-inset-top)); left:12px; right:12px; display:flex; gap:4px; z-index:3; }
+  .bars i { flex:1; height:3px; border-radius:3px; background:#ffffff40; overflow:hidden; }
+  .bars i b { display:block; height:100%; width:0; background:#fff; }
+  .bars i.done b { width:100%; }
+  .bars i.now b { animation:fill var(--dur, 7s) linear forwards; }
+  @keyframes fill { to { width:100%; } }
+  .x { position:absolute; top:max(24px, calc(env(safe-area-inset-top) + 12px)); right:14px; z-index:4; background:none; border:0; color:#fff; font-size:28px; width:44px; height:44px; }
+  .slide { position:absolute; inset:0; display:none; flex-direction:column; justify-content:center; padding:72px 26px 90px; overflow:hidden; }
+  .slide.on { display:flex; animation:in .45s cubic-bezier(.2,.8,.2,1); }
+  @keyframes in { from { opacity:0; transform:scale(1.04); } to { opacity:1; transform:none; } }
+  .slide .k { font-size:15px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; opacity:0.85; margin-bottom:14px; }
+  .slide h2 { font-size:clamp(40px, 12vw, 76px); margin-bottom:16px; }
+  .slide .big { font-size:clamp(76px, 26vw, 150px); }
+  .slide p.s { font-size:19px; line-height:1.4; font-weight:600; max-width:30ch; }
+  .slide .math { position:absolute; left:26px; right:26px; bottom:max(26px, env(safe-area-inset-bottom)); font-family:"JetBrains Mono", monospace; font-size:11px; line-height:1.5; opacity:0.7; }
+  .slide .math::before { content:"the math → "; font-weight:600; }
+  .tapzone { position:absolute; top:0; bottom:0; z-index:2; }
+  .tapzone.l { left:0; width:30%; } .tapzone.r { right:0; width:70%; }
+  .s1 { background:radial-gradient(120% 80% at 20% 10%, #ff3d7f, transparent 60%), radial-gradient(100% 80% at 90% 90%, #ffd23f, transparent 55%), #2a0b2e; }
+  .s2 { background:linear-gradient(160deg, #1b2cff, #00c2ff); }
+  .s3 { background:linear-gradient(170deg, #0f3d2e, #0b0b12); }
+  .s4 { background:radial-gradient(110% 70% at 80% 20%, #ff7a00, transparent 60%), #3a0d00; }
+  .s5 { background:linear-gradient(180deg, #08081c, #251a5e); }
+  .s6 { background:linear-gradient(160deg, #b6ff3d, #2bd982); color:#0b0b12; }
+  .s7 { background:linear-gradient(170deg, #6c2bff, #ff3d7f); }
+  .s8 { background:#0b0b12; }
+  .rows { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+  .row { display:grid; grid-template-columns:34px 1fr; gap:10px; align-items:center; }
+  .row .n { font-family:"Archivo Black"; font-size:28px; opacity:0.6; }
+  .row .t { font-weight:800; font-size:19px; }
+  .row .c { font-family:"JetBrains Mono"; font-size:13px; opacity:0.8; }
+  .row .bar { height:6px; border-radius:6px; background:#ffffff; margin-top:5px; transform-origin:left; animation:grow .9s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes grow { from { transform:scaleX(0); } }
+  .chart { display:flex; align-items:flex-end; gap:3px; height:150px; margin:18px 0 8px; }
+  .chart i { flex:1; border-radius:3px 3px 0 0; background:#ffffff55; transform-origin:bottom; animation:rise .8s cubic-bezier(.2,.8,.2,1) both; }
+  .chart i.pk { background:#ffd23f; }
+  .chart i.nt { background:#8f7bff; }
+  @keyframes rise { from { transform:scaleY(0); } }
+  .axis { display:flex; justify-content:space-between; font-family:"JetBrains Mono"; font-size:11px; opacity:0.7; }
+  .meters { display:flex; flex-direction:column; gap:14px; margin-top:10px; }
+  .meter .lbl { display:flex; justify-content:space-between; font-weight:800; font-size:17px; margin-bottom:6px; }
+  .meter .trk { height:14px; background:#ffffff30; border-radius:10px; overflow:hidden; }
+  .meter .fil { height:100%; background:#fff; border-radius:10px; transform-origin:left; animation:grow 1s cubic-bezier(.2,.8,.2,1) both; }
+  .card { margin:0 auto; width:min(100%, 380px); border-radius:28px; padding:26px 22px; background:radial-gradient(120% 70% at 0% 0%, #ff3d7f, transparent 55%), radial-gradient(120% 80% at 100% 100%, #3dd6ff, transparent 55%), #1a1030; box-shadow:0 20px 80px #ff3d7f40; }
+  .card .top { display:flex; justify-content:space-between; font-family:"JetBrains Mono"; font-size:12px; opacity:0.85; }
+  .card .arch { font-size:38px; margin:16px 0 4px; }
+  .card .score { display:flex; align-items:baseline; gap:8px; margin:10px 0 16px; }
+  .card .score b { font-family:"Archivo Black"; font-size:86px; line-height:1; }
+  .card dl { display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; }
+  .card dt { font-size:11px; text-transform:uppercase; letter-spacing:0.08em; opacity:0.75; }
+  .card dd { font-weight:800; font-size:16px; }
+  .actions { display:flex; gap:10px; justify-content:center; margin-top:18px; position:relative; z-index:5; flex-wrap:wrap; }
+  .actions button { border:0; border-radius:999px; padding:14px 20px; font-weight:800; background:#fff; color:#0b0b12; }
+  .actions button.ghost { background:#ffffff1a; color:#fff; }
+  .hint { position:absolute; bottom:max(64px, calc(env(safe-area-inset-bottom) + 50px)); left:0; right:0; text-align:center; font-size:12px; opacity:0.6; }
+  .loading { position:fixed; inset:0; z-index:20; display:none; place-items:center; background:#0b0b12ee; }
+  .loading.on { display:grid; }
+  .loading .display { font-size:34px; text-align:center; }
+  .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#fff; color:#0b0b12; font-weight:800; padding:12px 18px; border-radius:999px; z-index:30; display:none; }
+</style>
+</head>
+<body>
+<main class="home" id="home">
+  <div class="tag"><span class="dot"></span><span id="presence">live from NYC</span></div>
+  <h1 class="display hero"><span>Block</span><span>Recap</span><span class="y">'26</span></h1>
+  <p class="lede">Your block's 2026, told through <b>3.7 million calls to 311</b>. Noise, rats, heat, parking wars, and the personality of your zip code.</p>
+  <form class="zipform" id="zipform" autocomplete="off">
+    <input id="zip" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="11211" aria-label="Your NYC zip code">
+    <button class="go" type="submit">Recap →</button>
+  </form>
+  <div class="err" id="err"></div>
+  <div class="chips" id="chips"></div>
+
+  <section class="panel">
+    <h3><span>Tonight's most chaotic blocks</span><span class="mono" id="checks"></span></h3>
+    <ol class="board" id="board"><li class="empty" style="display:block;background:none;cursor:default">Be the first to recap your block.</li></ol>
+    <div class="ticker" id="ticker"></div>
+  </section>
+
+  <section class="panel nerd">
+    <details>
+      <summary>Under the hood: it's secretly a data pipeline</summary>
+      <ol>
+        <li><b>Ingest.</b> A Supabase Edge Function (<code>ingest-311</code>) pulls 2026 service requests for each of NYC's 178 zip codes from the NYC Open Data 311 API, grouped by complaint type, hour, weekday and month, and caches them in Postgres.</li>
+        <li><b>Model.</b> One SQL function, <code>get_recap(zip)</code>, does the stats: <code>percent_rank()</code> windows across every zip, a <b>location quotient</b> (your share of a complaint ÷ the citywide share) to find your block's <i>signature</i>, night share (10pm–4am) vs the city, and per-capita rates using DOHMH population estimates.</li>
+        <li><b>Chaos Score</b> = the average of your percentiles for total volume, noise, rats and night share, times 100.</li>
+        <li><b>Live.</b> Each recap writes to <code>lookups</code> through a locked-down RPC, and Supabase Realtime streams the room leaderboard to every phone. Row-level security keeps everything read-only to the public.</li>
+      </ol>
+      <p>Data: 311 Service Requests from 2010 to Present (NYC Open Data), Jan 1 – Dec 10, 2026. Zip codes are where the problem was, not who called. Rankings use zips with 300+ requests.</p>
+    </details>
+  </section>
+  <footer>Built at Supabase Builder Day NYC with Postgres, Edge Functions and Realtime. Data from <a href="https://opendata.cityofnewyork.us/" target="_blank" rel="noopener">NYC Open Data</a>. Not affiliated with the City of New York.<br><a href="https://github.com/jonchan420/block-recap" target="_blank" rel="noopener">Source on GitHub</a></footer>
+</main>
+
+<div class="story" id="story">
+  <div class="bars" id="bars"></div>
+  <button class="x" id="close" aria-label="Close">×</button>
+  <div id="slides"></div>
+  <div class="tapzone l" id="tapL"></div>
+  <div class="tapzone r" id="tapR"></div>
+</div>
+<div class="loading" id="loading"><div class="display">Reading 311 calls<br>for <span id="lzip"></span>…</div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const sb = createClient("https://rwkailcftfkyawgdmbtg.supabase.co", "sb_publishable_wgTV7okDXlpP8XSDhc5oLg_sr_K7PsE");
+
+const HOODS = {"10001":"Chelsea","10002":"Lower East Side","10003":"East Village","10004":"Financial District","10005":"Financial District","10006":"Financial District","10007":"Tribeca","10009":"Alphabet City","10010":"Gramercy","10011":"Chelsea","10012":"SoHo & the Village","10013":"Tribeca & Chinatown","10014":"West Village","10016":"Murray Hill","10017":"Midtown East","10018":"Garment District","10019":"Hell's Kitchen","10021":"Upper East Side","10022":"Midtown East","10023":"Upper West Side","10024":"Upper West Side","10025":"Upper West Side","10026":"Harlem","10027":"Harlem","10028":"Upper East Side","10029":"East Harlem","10030":"Harlem","10031":"Hamilton Heights","10032":"Washington Heights","10033":"Washington Heights","10034":"Inwood","10035":"East Harlem","10036":"Times Square","10037":"Harlem","10038":"Financial District","10039":"Harlem","10040":"Washington Heights","10044":"Roosevelt Island","10065":"Upper East Side","10069":"Upper West Side","10075":"Upper East Side","10128":"Upper East Side","10280":"Battery Park City","10282":"Battery Park City","10301":"St. George","10302":"Port Richmond","10303":"Mariners Harbor","10304":"Stapleton","10305":"South Beach","10306":"New Dorp","10307":"Tottenville","10308":"Great Kills","10309":"Charleston","10310":"West Brighton","10312":"Eltingville","10314":"New Springville","10451":"Melrose","10452":"Highbridge","10453":"Morris Heights","10454":"Mott Haven","10455":"Longwood","10456":"Morrisania","10457":"Tremont","10458":"Fordham","10459":"Longwood","10460":"West Farms","10461":"Morris Park","10462":"Parkchester","10463":"Kingsbridge","10464":"City Island","10465":"Throggs Neck","10466":"Wakefield","10467":"Norwood","10468":"Kingsbridge Heights","10469":"Baychester","10470":"Woodlawn","10471":"Riverdale","10472":"Soundview","10473":"Castle Hill","10474":"Hunts Point","10475":"Co-op City","11101":"Long Island City","11102":"Astoria","11103":"Astoria","11104":"Sunnyside","11105":"Ditmars","11106":"Astoria","11201":"Brooklyn Heights","11203":"East Flatbush","11204":"Bensonhurst","11205":"Fort Greene","11206":"East Williamsburg","11207":"East New York","11208":"Cypress Hills","11209":"Bay Ridge","11210":"Midwood","11211":"Williamsburg","11212":"Brownsville","11213":"Crown Heights","11214":"Bath Beach","11215":"Park Slope","11216":"Bed-Stuy","11217":"Boerum Hill","11218":"Kensington","11219":"Borough Park","11220":"Sunset Park","11221":"Bushwick","11222":"Greenpoint","11223":"Gravesend","11224":"Coney Island","11225":"Prospect Lefferts","11226":"Flatbush","11228":"Dyker Heights","11229":"Sheepshead Bay","11230":"Midwood","11231":"Carroll Gardens","11232":"Sunset Park","11233":"Ocean Hill","11234":"Canarsie","11235":"Brighton Beach","11236":"Canarsie","11237":"Bushwick","11238":"Prospect Heights","11239":"Starrett City","11354":"Flushing","11355":"Flushing","11356":"College Point","11357":"Whitestone","11358":"Auburndale","11360":"Bayside","11361":"Bayside","11364":"Oakland Gardens","11365":"Fresh Meadows","11366":"Fresh Meadows","11367":"Kew Gardens Hills","11368":"Corona","11369":"East Elmhurst","11370":"Jackson Heights","11372":"Jackson Heights","11373":"Elmhurst","11374":"Rego Park","11375":"Forest Hills","11377":"Woodside","11378":"Maspeth","11379":"Middle Village","11385":"Ridgewood","11411":"Cambria Heights","11412":"St. Albans","11413":"Laurelton","11414":"Howard Beach","11415":"Kew Gardens","11416":"Ozone Park","11417":"Ozone Park","11418":"Richmond Hill","11419":"South Richmond Hill","11420":"South Ozone Park","11421":"Woodhaven","11422":"Rosedale","11423":"Hollis","11426":"Bellerose","11427":"Queens Village","11428":"Queens Village","11429":"Queens Village","11432":"Jamaica Estates","11433":"Jamaica","11434":"Jamaica","11435":"Briarwood","11436":"South Jamaica","11691":"Far Rockaway","11692":"Arverne","11693":"Broad Channel","11694":"Rockaway Park"};
+const hood = (zip, boro) => HOODS[zip] || (boro ? title(boro) : `Zip ${zip}`);
+
+const NICE = {"HEAT/HOT WATER":"No heat or hot water","Noise - Residential":"Noisy neighbors","Noise - Street/Sidewalk":"Street noise","Noise - Commercial":"Loud bars & shops","Noise - Vehicle":"Honking & car noise","Noise - Helicopter":"Helicopters","Noise - Park":"Park noise","Rodent":"Rats","UNSANITARY CONDITION":"Unsanitary apartments","PAINT/PLASTER":"Peeling paint & plaster","PLUMBING":"Plumbing","WATER LEAK":"Water leaks","DOOR/WINDOW":"Broken doors & windows","GENERAL":"General building issues","ELECTRIC":"Electrical problems","FLOORING/STAIRS":"Floors & stairs","APPLIANCE":"Broken appliances","Dirty Condition":"Dirty sidewalks","Illegal Parking":"Illegal parking","Blocked Driveway":"Blocked driveways","Abandoned Vehicle":"Abandoned cars","Street Condition":"Potholes & street damage","Graffiti":"Graffiti","Missed Collection":"Missed trash pickup","Illegal Fireworks":"Illegal fireworks","Sanitation Condition":"Sanitation issues","Non-Emergency Police Matter":"Non-emergency police calls","Water System":"Water system","Traffic Signal Condition":"Broken traffic signals","Street Light Condition":"Broken streetlights","Sidewalk Condition":"Cracked sidewalks","Damaged Tree":"Damaged trees","Consumer Complaint":"Consumer complaints","Drug Activity":"Drug activity","Animal in a Park":"Animals in the park","Taxi Complaint":"Taxi complaints","Smoking or Vaping":"Smoking & vaping","Air Quality":"Air quality","Illegal Dumping":"Illegal dumping","Snow or Ice":"Snow & ice","Derelict Vehicles":"Derelict vehicles","Vendor Enforcement":"Street vendors","Lead":"Lead","Mold":"Mold"};
+const title = (s) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+const nice = (t) => NICE[t] || (t === t.toUpperCase() ? title(t) : t);
+const QUIP = {"Illegal Parking":"Somebody is always in the bike lane.","Noise - Residential":"Your walls are thinner than you think.","HEAT/HOT WATER":"A long winter of radiator prayers.","Blocked Driveway":"Driveway diplomacy has failed.","Noise - Street/Sidewalk":"The street is the party.","Noise - Commercial":"That bar downstairs? Everyone knows.","Rodent":"They're not pets. They're neighbors.","Dirty Condition":"The sidewalk has seen things.","Graffiti":"Free public art, allegedly.","Noise - Vehicle":"Honking is not a personality.","Abandoned Vehicle":"That car hasn't moved since spring.","Street Condition":"Potholes: a lifestyle.","Illegal Fireworks":"Every night is the Fourth of July.","Noise - Helicopter":"Above it all, literally.","UNSANITARY CONDITION":"Landlords, please.","Missed Collection":"The trash is still out there.","Water System":"Hydrants & mains, acting up."};
+const ARCH = {
+  "The Party Block": (r) => `More noise complaints than ${r.pct.noise}% of NYC zips. Someone here is always having a better night than you.`,
+  "Rat Kingdom": (r) => `More rat reports than ${r.pct.rats}% of NYC zips. The rats pay no rent and fear no one.`,
+  "The Icebox": (r) => `More no-heat complaints than ${r.pct.heat}% of NYC zips. Radiators, wake up.`,
+  "Parking Wars": (r) => `More parking complaints than ${r.pct.parking}% of NYC zips. Every hydrant is contested territory.`,
+  "The Night Shift": (r) => `${r.night_share}% of calls come between 10pm and 4am. This block does not sleep.`,
+  "Suspiciously Peaceful": () => `Quieter than most of the city. Are you sure you live in New York?`,
+};
+const DOW = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MON = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const hr = (h) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? "AM" : "PM"}`;
+const fmt = (n) => Number(n).toLocaleString("en-US");
+const ord = (n) => n + (["th","st","nd","rd"][(n % 100 > 10 && n % 100 < 14) ? 0 : Math.min(n % 10, 4) % 4] || "th");
+const argmax = (a) => a.indexOf(Math.max(...a));
+const argmin = (a) => a.indexOf(Math.min(...a));
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- home ----------
+const SAMPLE = [["11211","Williamsburg"],["10002","Lower East Side"],["11226","Flatbush"],["10036","Times Square"],["11372","Jackson Heights"],["10452","Highbridge"]];
+$("chips").innerHTML = SAMPLE.map(([z, n]) => `<button class="chip" data-zip="${z}">${n} · ${z}</button>`).join("");
+$("chips").addEventListener("click", (e) => { const z = e.target.closest("[data-zip]")?.dataset.zip; if (z) open(z); });
+$("zipform").addEventListener("submit", (e) => { e.preventDefault(); open($("zip").value.trim()); });
+$("board").addEventListener("click", (e) => { const z = e.target.closest("[data-zip]")?.dataset.zip; if (z) open(z); });
+
+async function open(zip) {
+  $("err").textContent = "";
+  if (!/^1\d{4}$/.test(zip)) { $("err").textContent = "Enter a 5-digit NYC zip, like 11211."; return; }
+  $("lzip").textContent = zip; $("loading").classList.add("on");
+  const { data, error } = await sb.rpc("record_lookup", { p_zip: zip });
+  $("loading").classList.remove("on");
+  if (error || !data) { $("err").textContent = error ? "Couldn't reach the data. Try again?" : `No recap for ${zip} yet. Try a residential NYC zip.`; return; }
+  history.replaceState(null, "", `?zip=${zip}`);
+  play(data);
+}
+
+// ---------- story ----------
+let idx = 0, timer = null, slides = [];
+const DUR = 7000;
+function play(r) {
+  const name = hood(r.zip, r.borough);
+  const top = r.top[0] || { type: "—", n: 0 };
+  const sig = r.signature[0];
+  const hours = r.hours, months = r.months, dows = r.dows;
+  const ph = argmax(hours), pd = argmax(dows), pm = argmax(months.slice(0, 11)), qm = argmin(months.slice(0, 11));
+  const maxH = Math.max(...hours), maxM = Math.max(...months.slice(0, 11));
+  const topMax = Math.max(...r.top.map((t) => t.n), 1);
+  const html = [
+    `<section class="slide s1"><div class="k">Block Recap '26</div><h2 class="display">${esc(name)}</h2><p class="s">${esc(r.zip)} · ${esc(title(r.borough || "NYC"))}<br><br>This year your block called 311 a lot. We counted. Tap to see your recap →</p><div class="math">every 311 service request in 2026 (Jan 1 – Dec 10) where incident_zip = ${esc(r.zip)}</div></section>`,
+    `<section class="slide s2"><div class="k">In 2026, your zip called 311</div><div class="display big" data-count="${r.total}">0</div><p class="s">times. That's the <b>${ord(r.rank.total)}</b> most of ${r.n_zips} NYC zips${r.per_1k ? `, or <b>${fmt(r.per_1k)}</b> calls per 1,000 residents` : ""}.</p><div class="math">rank() over (order by total desc), zips with ≥300 requests${r.population ? ` · pop. ${fmt(r.population)} (DOHMH est.)` : ""}</div></section>`,
+    `<section class="slide s3"><div class="k">Your top complaints</div><div class="rows">${r.top.map((t, i) => `<div class="row"><div class="n">${i + 1}</div><div><div class="t">${esc(nice(t.type))}</div><div class="c">${fmt(t.n)} calls</div><div class="bar" style="width:${(t.n / topMax) * 100}%;animation-delay:${i * 0.12}s"></div></div></div>`).join("")}</div><p class="s" style="margin-top:22px">${esc(QUIP[top.type] || "Somebody here really cares.")}</p><div class="math">group by complaint_type, top 5 by count</div></section>`,
+    sig ? `<section class="slide s4"><div class="k">Your signature complaint</div><h2 class="display">${esc(nice(sig.type))}</h2><div class="display" style="font-size:clamp(64px,22vw,120px)">${sig.lq}×</div><p class="s">more common here than across NYC as a whole. Not your biggest problem. Your most <i>you</i> problem.</p><div class="math">location quotient = (zip share of type) ÷ (city share of type), types with ≥25 calls</div></section>` : "",
+    `<section class="slide s5"><div class="k">Your block peaks at</div><h2 class="display">${hr(ph)}</h2><div class="chart">${hours.map((n, h) => `<i class="${h === ph ? "pk" : (h >= 22 || h < 4) ? "nt" : ""}" style="height:${Math.max(3, (n / maxH) * 100)}%;animation-delay:${h * 0.02}s"></i>`).join("")}</div><div class="axis"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>11p</span></div><p class="s" style="margin-top:16px"><b>${r.night_share}%</b> of calls come between 10pm and 4am. NYC average: ${r.city_night_share}%.</p><div class="math">date_extract_hh(created_date) · night share is ${r.pct.night >= 50 ? "higher" : "lower"} than ${r.pct.night >= 50 ? r.pct.night : 100 - r.pct.night}% of zips</div></section>`,
+    `<section class="slide s6"><div class="k">Your busiest month</div><h2 class="display">${MON[pm]}</h2><div class="chart">${months.slice(0, 11).map((n, m) => `<i style="background:#0b0b12${m === pm ? "" : "55"};height:${Math.max(3, (n / maxM) * 100)}%;animation-delay:${m * 0.04}s"></i>`).join("")}</div><div class="axis"><span>Jan</span><span>Jun</span><span>Nov</span></div><p class="s" style="margin-top:16px">Quietest: <b>${MON[qm]}</b>. Favorite day to complain: <b>${DOW[pd]}</b>.</p><div class="math">date_extract_m / date_extract_dow · December left out (only 10 days so far)</div></section>`,
+    `<section class="slide s7"><div class="k">How your block ranks</div><div class="meters">${[["Noise", r.pct.noise, r.counts.noise], ["Rats", r.pct.rats, r.counts.rats], ["No heat", r.pct.heat, r.counts.heat], ["Parking wars", r.pct.parking, r.counts.parking]].map(([l, p, c], i) => `<div class="meter"><div class="lbl"><span>${l}</span><span>${p}th pct</span></div><div class="trk"><div class="fil" style="width:${Math.max(2, p)}%;animation-delay:${i * 0.15}s"></div></div><div class="c mono" style="font-size:12px;opacity:.8;margin-top:4px">${fmt(c)} calls</div></div>`).join("")}</div><div class="math">percent_rank() across ${r.n_zips} zips · noise = all "Noise - *" types</div></section>`,
+    `<section class="slide s8"><div class="card" id="card"><div class="top"><span>BLOCK RECAP '26</span><span>${esc(r.zip)}</span></div><div class="display arch">${esc(r.archetype)}</div><div style="font-weight:600;opacity:.9">${esc(name)}</div><div class="score"><b>${r.chaos}</b><span>chaos score</span></div><dl><dt>Top complaint</dt><dt>Signature</dt><dd>${esc(nice(top.type))}</dd><dd>${sig ? esc(nice(sig.type)) : "—"}</dd><dt>Peak hour</dt><dt>Calls in 2026</dt><dd>${hr(ph)}</dd><dd>${fmt(r.total)}</dd></dl><p style="margin-top:16px;font-size:14px;line-height:1.4;opacity:.9">${esc(ARCH[r.archetype]?.(r) || "")}</p></div><div class="actions"><button id="share">Share my block</button><button class="ghost" id="again">Another zip</button></div><div class="math">chaos = 100 × avg(percentile of total, noise, rats, night share)</div></section>`,
+  ].filter(Boolean);
+  $("slides").innerHTML = html.join("");
+  slides = [...$("slides").children];
+  $("bars").innerHTML = slides.map(() => "<i><b></b></i>").join("");
+  $("story").classList.add("on");
+  document.body.style.overflow = "hidden";
+  $("share").onclick = (e) => { e.stopPropagation(); share(r, name); };
+  $("again").onclick = (e) => { e.stopPropagation(); close(); $("zip").focus(); };
+  go(0);
+}
+function go(i) {
+  if (i < 0) i = 0;
+  if (i >= slides.length) { return; }
+  idx = i;
+  slides.forEach((s, j) => s.classList.toggle("on", j === i));
+  [...$("bars").children].forEach((b, j) => { b.className = j < i ? "done" : j === i ? "now" : ""; });
+  $("bars").style.setProperty("--dur", `${DUR}ms`);
+  const c = slides[i].querySelector("[data-count]");
+  if (c) countUp(c, Number(c.dataset.count));
+  clearTimeout(timer);
+  if (i < slides.length - 1) timer = setTimeout(() => go(i + 1), DUR);
+}
+function countUp(el, to) {
+  const t0 = performance.now(), d = 1400;
+  const step = (t) => { const p = Math.min(1, (t - t0) / d); el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function close() { clearTimeout(timer); $("story").classList.remove("on"); document.body.style.overflow = ""; history.replaceState(null, "", location.pathname); }
+$("tapR").onclick = () => go(idx + 1);
+$("tapL").onclick = () => go(idx - 1);
+$("close").onclick = close;
+document.addEventListener("keydown", (e) => { if (!$("story").classList.contains("on")) return; if (e.key === "ArrowRight" || e.key === " ") go(idx + 1); if (e.key === "ArrowLeft") go(idx - 1); if (e.key === "Escape") close(); });
+
+async function share(r, name) {
+  const url = `${location.origin}${location.pathname}?zip=${r.zip}`;
+  const text = `My block (${name}, ${r.zip}) is "${r.archetype}" with a chaos score of ${r.chaos}. ${fmt(r.total)} calls to 311 in 2026. What's yours?`;
+  try { if (navigator.share) { await navigator.share({ title: "Block Recap '26", text, url }); return; } } catch {}
+  try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Copied! Paste it anywhere."); } catch { toast(url); }
+}
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; setTimeout(() => (t.style.display = "none"), 2200); }
+
+// ---------- live room ----------
+async function loadBoard(flashZip) {
+  const { data } = await sb.from("room_board").select("*").order("chaos", { ascending: false }).limit(10);
+  if (!data || !data.length) return;
+  const total = data.reduce((s, d) => s + Number(d.checks), 0);
+  $("checks").textContent = `${total} recap${total === 1 ? "" : "s"}`;
+  $("board").innerHTML = data.map((d, i) => `<li data-zip="${esc(d.zip)}" class="${d.zip === flashZip ? "flash" : ""}"><span class="rk">${i + 1}</span><span><div class="nm">${esc(hood(d.zip, d.borough))}</div><div class="sub">${esc(d.zip)} · ${esc(d.archetype)}</div></span><span class="sc">${d.chaos}</span></li>`).join("");
+}
+const room = sb.channel("room", { config: { presence: { key: crypto.randomUUID() } } });
+room
+  .on("postgres_changes", { event: "INSERT", schema: "public", table: "lookups" }, (p) => {
+    const n = p.new;
+    $("ticker").textContent = `Just now: ${hood(n.zip)} (${n.zip}) got "${n.archetype}", chaos ${n.chaos}`;
+    loadBoard(n.zip);
+  })
+  .on("presence", { event: "sync" }, () => {
+    const n = Object.keys(room.presenceState()).length;
+    $("presence").textContent = n > 1 ? `${n} people recapping right now` : "live from NYC";
+  })
+  .subscribe((status) => { if (status === "SUBSCRIBED") room.track({ at: Date.now() }); });
+loadBoard();
+
+const qz = new URLSearchParams(location.search).get("zip");
+if (qz) open(qz);
+</script>
+</body>
+</html>
