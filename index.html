@@ -77,7 +77,7 @@
   @keyframes in { from { opacity:0; transform:scale(1.04); } to { opacity:1; transform:none; } }
   .slide .k { font-size:15px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; opacity:0.85; margin-bottom:14px; }
   .slide h2 { font-size:clamp(40px, 12vw, 76px); margin-bottom:16px; }
-  .slide .big { font-size:clamp(76px, 26vw, 150px); }
+  .slide .big { font-size:clamp(60px, 21vw, 150px); }
   .slide p.s { font-size:19px; line-height:1.4; font-weight:600; max-width:30ch; }
   .slide .math { position:absolute; left:26px; right:26px; bottom:max(26px, env(safe-area-inset-bottom)); font-family:"JetBrains Mono", monospace; font-size:11px; line-height:1.5; opacity:0.7; }
   .slide .math::before { content:"the math → "; font-weight:600; }
@@ -214,6 +214,7 @@ async function open(zip) {
   if (error || !data) { $("err").textContent = error ? "Couldn't reach the data. Try again?" : `No recap for ${zip} yet. Try a residential NYC zip.`; return; }
   history.replaceState(null, "", `?zip=${zip}`);
   play(data);
+  loadBoard(zip);
 }
 
 // ---------- story ----------
@@ -263,7 +264,7 @@ function countUp(el, to) {
   const step = (t) => { const p = Math.min(1, (t - t0) / d); el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-function close() { clearTimeout(timer); $("story").classList.remove("on"); document.body.style.overflow = ""; history.replaceState(null, "", location.pathname); }
+function close() { clearTimeout(timer); $("story").classList.remove("on"); document.body.style.overflow = ""; history.replaceState(null, "", location.pathname); loadBoard(); }
 $("tapR").onclick = () => go(idx + 1);
 $("tapL").onclick = () => go(idx - 1);
 $("close").onclick = close;
