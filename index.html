@@ -21,7 +21,7 @@
 <style>
   :root { --blue:#006BB6; --orange:#F58426; --silver:#BEC0C2; --ink:#0E1A2B; --paper:#F3F0E8; --navy:#0A2A4A; --muted:#5b6472; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  html, body { background:var(--paper); color:var(--ink); font-family:"Inter Tight", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+  html, body { overflow-x:hidden; background:var(--paper); color:var(--ink); font-family:"Inter Tight", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
   .d { font-family:Anton, Impact, sans-serif; font-weight:400; text-transform:uppercase; letter-spacing:0.005em; line-height:0.9; }
   .lbl { font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; }
   button { font:inherit; cursor:pointer; }
@@ -46,8 +46,8 @@
   .zipform button { border:0; border-left:3px solid var(--ink); background:var(--orange); color:var(--ink); padding:0 22px; font-family:Anton, sans-serif; font-size:22px; text-transform:uppercase; }
   .zipform button:active { background:#ff9a4d; }
   .err { color:#c4361c; font-size:14px; font-weight:700; min-height:20px; margin-top:8px; }
-  .try { font-size:14px; line-height:2; }
-  .try a { color:var(--blue); font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; margin-right:12px; white-space:nowrap; }
+  .try { font-size:14px; line-height:1.4; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:baseline; }
+  .try a { color:var(--blue); font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; white-space:nowrap; padding:6px 0; }
   .sect { margin-top:40px; }
   .sect h3 { display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid var(--ink); padding-bottom:6px; }
   .sect h3 .d { font-size:30px; color:var(--blue); }
@@ -237,7 +237,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":
 
 // ---------- home ----------
 const SAMPLE = [["11211","Williamsburg"],["10002","Lower East Side"],["11226","Flatbush"],["10036","Times Square"],["11372","Jackson Heights"],["10452","Highbridge"]];
-$("try").innerHTML = `<span class="lbl" style="margin-right:10px">Try</span>` + SAMPLE.map(([z, n]) => `<a data-zip="${z}">${n} ${z}</a>`).join("");
+$("try").innerHTML = `<span class="lbl">Try</span>` + SAMPLE.map(([z, n]) => `<a data-zip="${z}">${n} ${z}</a>`).join("");
 $("try").addEventListener("click", (e) => { const z = e.target.closest("[data-zip]")?.dataset.zip; if (z) open(z); });
 $("zipform").addEventListener("submit", (e) => { e.preventDefault(); open($("zip").value.trim()); });
 $("board").addEventListener("click", (e) => { const z = e.target.closest("[data-zip]")?.dataset.zip; if (z) open(z); });
