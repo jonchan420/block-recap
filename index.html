@@ -112,7 +112,7 @@
   .cover-img { position:absolute; inset:0; background-size:cover; background-position:center; filter:grayscale(1) contrast(1.15); z-index:1; }
   .cover-tint { position:absolute; inset:0; background:var(--blue); mix-blend-mode:multiply; z-index:2; }
   .cover-fade { position:absolute; left:0; right:0; bottom:0; height:60%; background:linear-gradient(transparent, #003a66); z-index:2; }
-  .credit { position:absolute; right:24px; bottom:max(70px, calc(env(safe-area-inset-bottom) + 60px)); z-index:3; font-size:10px; opacity:0.8; font-family:"IBM Plex Mono"; }
+  .credit { position:absolute; left:24px; right:24px; text-align:right; bottom:max(70px, calc(env(safe-area-inset-bottom) + 60px)); z-index:3; font-size:10px; line-height:1.4; opacity:0.8; font-family:"IBM Plex Mono"; }
   .statline { display:grid; grid-template-columns:repeat(3, 1fr); border-top:2px solid currentColor; border-bottom:2px solid currentColor; margin-top:18px; }
   .statline div { padding:10px 8px 10px 0; }
   .statline div + div { padding-left:10px; border-left:1px solid currentColor; }
