@@ -42,7 +42,15 @@
   .deck { font-size:18px; line-height:1.45; max-width:36ch; margin:14px 0 26px; }
   .deck strong { font-weight:800; }
   form.zipform { display:grid; grid-template-columns:1fr auto; border:3px solid var(--ink); background:#fff; }
-  .zipform input { min-width:0; border:0; background:transparent; color:var(--ink); padding:16px; font-size:30px; font-family:"IBM Plex Mono", monospace; letter-spacing:0.18em; outline:none; }
+  .zipform input { min-width:0; border:0; background:transparent; color:var(--ink); padding:16px; font-size:22px; font-weight:700; font-family:"Inter Tight", sans-serif; outline:none; }
+  .zipform input::placeholder { color:#7d828c; font-weight:500; }
+  .zipform:focus-within { outline:3px solid var(--orange); outline-offset:2px; }
+  .search { position:relative; }
+  .sugg { position:absolute; left:0; right:0; top:100%; z-index:5; background:#fff; border:3px solid var(--ink); border-top:0; list-style:none; max-height:330px; overflow:auto; }
+  .sugg li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:13px 16px; border-top:1px solid #dcd7cb; cursor:pointer; font-weight:700; font-size:16px; }
+  .sugg li .z { font-family:"IBM Plex Mono", monospace; font-weight:400; font-size:13px; color:var(--muted); white-space:nowrap; }
+  .sugg li[aria-selected="true"], .sugg li:hover { background:var(--orange); }
+  .sugg li[aria-selected="true"] .z, .sugg li:hover .z { color:var(--ink); }
   .zipform button { border:0; border-left:3px solid var(--ink); background:var(--orange); color:var(--ink); padding:0 22px; font-family:Anton, sans-serif; font-size:22px; text-transform:uppercase; }
   .zipform button:active { background:#ff9a4d; }
   .err { color:#c4361c; font-size:14px; font-weight:700; min-height:20px; margin-top:8px; }
@@ -168,11 +176,14 @@
   <div class="mast lbl"><span>NYC 311 · 2026 season stats</span><span class="live"><i></i><span id="presence">Live</span></span></div>
   <div class="stripe"></div>
   <h1 class="d hero">Block<br>Recap <b>'26</b></h1>
-  <p class="deck">Your block's 2026 season, from <strong>3.7 million calls to 311</strong>: top complaints, your loudest street, your twin across the river, and your Chaos Score.</p>
-  <form class="zipform" id="zipform" autocomplete="off">
-    <input id="zip" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="11211" aria-label="Your NYC zip code">
-    <button type="submit">Recap</button>
-  </form>
+  <p class="deck">Type your neighborhood or zip. Get your block's 2026 season, from <strong>3.7 million calls to 311</strong>: top complaints, your loudest street, your twin across the river, and your Chaos Score.</p>
+  <div class="search">
+    <form class="zipform" id="zipform" autocomplete="off" role="search">
+      <input id="zip" type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Flushing or 11354" aria-label="Neighborhood or zip code" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg">
+      <button type="submit">Recap</button>
+    </form>
+    <ul class="sugg" id="sugg" role="listbox" aria-label="Matching neighborhoods" hidden></ul>
+  </div>
   <div class="err" id="err"></div>
   <div class="try" id="try"></div>
 
@@ -239,7 +250,59 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":
 const SAMPLE = [["11211","Williamsburg"],["10002","Lower East Side"],["11226","Flatbush"],["10036","Times Square"],["11372","Jackson Heights"],["10452","Highbridge"]];
 $("try").innerHTML = `<span class="lbl">Try</span>` + SAMPLE.map(([z, n]) => `<a data-zip="${z}">${n} ${z}</a>`).join("");
 $("try").addEventListener("click", (e) => { const z = e.target.closest("[data-zip]")?.dataset.zip; if (z) open(z); });
-$("zipform").addEventListener("submit", (e) => { e.preventDefault(); open($("zip").value.trim()); });
+// ---------- search: neighborhood names, common nicknames, or zips ----------
+const boroOf = (z) => z.startsWith("103") ? "Staten Island" : z.startsWith("104") ? "Bronx" : z.startsWith("112") ? "Brooklyn" : z.startsWith("10") ? "Manhattan" : "Queens";
+const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+const ALIAS = { "LES": ["10002"], "UES": ["10021","10028","10065","10075","10128"], "UWS": ["10023","10024","10025"], "FiDi": ["10004","10005","10006","10038"], "LIC": ["11101"], "DUMBO": ["11201"], "Bedford-Stuyvesant": ["11216","11221","11233"], "Greenwich Village": ["10012","10014"], "Chinatown": ["10013","10002"], "Midtown": ["10017","10018","10019","10022","10036"], "Stuy Town": ["10009"], "The Rockaways": ["11691","11692","11693","11694"] };
+const INDEX = [
+  ...Object.entries(HOODS).map(([zip, name]) => ({ zip, name, key: norm(name) })),
+  ...Object.entries(ALIAS).flatMap(([alias, zips]) => zips.map((zip) => ({ zip, name: HOODS[zip], alias, key: norm(alias) }))),
+];
+function matches(q) {
+  q = q.trim(); if (!q) return [];
+  if (/^\d+$/.test(q)) return Object.keys(HOODS).filter((z) => z.startsWith(q)).slice(0, 8).map((zip) => ({ zip, name: HOODS[zip] }));
+  const n = norm(q); if (n.length < 2) return [];
+  const first = q.toLowerCase().split(/\s+/)[0];
+  const best = new Map();
+  for (const e of INDEX) {
+    const s = e.key.startsWith(n) ? 0
+      : (n.length >= 3 && e.name.toLowerCase().split(/[\s&-]+/).some((w) => w.startsWith(first))) ? 1
+      : e.key.includes(n) ? 2
+      : norm(boroOf(e.zip)).startsWith(n) ? 3 : -1;
+    if (s < 0) continue;
+    if (!best.has(e.zip) || best.get(e.zip).s > s) best.set(e.zip, { ...e, s });
+  }
+  return [...best.values()].sort((a, b) => a.s - b.s || a.name.localeCompare(b.name) || a.zip.localeCompare(b.zip)).slice(0, 8);
+}
+const input = $("zip"), list = $("sugg");
+let opts = [], active = -1;
+function paint() {
+  list.hidden = !opts.length;
+  input.setAttribute("aria-expanded", String(!!opts.length));
+  list.innerHTML = opts.map((o, i) => `<li id="opt-${i}" role="option" data-zip="${o.zip}" aria-selected="${i === active}"><span>${esc(o.name)}${o.alias ? ` <span class="z">${esc(o.alias)}</span>` : ""}</span><span class="z">${boroOf(o.zip)} · ${o.zip}</span></li>`).join("");
+  if (active >= 0) input.setAttribute("aria-activedescendant", `opt-${active}`); else input.removeAttribute("aria-activedescendant");
+}
+function suggest() { opts = matches(input.value); active = opts.length && !/^\d{5}$/.test(input.value.trim()) ? 0 : -1; paint(); }
+function hideSugg() { opts = []; active = -1; paint(); }
+input.addEventListener("input", () => { $("err").textContent = ""; suggest(); });
+input.addEventListener("focus", suggest);
+input.addEventListener("blur", () => setTimeout(hideSugg, 150));
+input.addEventListener("keydown", (e) => {
+  if (!opts.length) return;
+  if (e.key === "ArrowDown") { e.preventDefault(); active = (active + 1) % opts.length; paint(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); active = (active - 1 + opts.length) % opts.length; paint(); }
+  else if (e.key === "Escape") hideSugg();
+});
+list.addEventListener("mousedown", (e) => e.preventDefault());
+list.addEventListener("click", (e) => { const z = e.target.closest("[data-zip]")?.dataset.zip; if (z) { hideSugg(); input.blur(); open(z); } });
+$("zipform").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = input.value.trim();
+  const zip = /^\d{5}$/.test(q) ? q : (opts[active] || matches(q)[0])?.zip;
+  hideSugg(); input.blur();
+  if (!zip) { $("err").textContent = q ? `Couldn't find "${q}". Try a neighborhood like Flushing, or a 5-digit zip.` : "Type a neighborhood or a zip code."; return; }
+  open(zip);
+});
 $("board").addEventListener("click", (e) => { const z = e.target.closest("[data-zip]")?.dataset.zip; if (z) open(z); });
 
 let geo = null;
@@ -247,7 +310,7 @@ fetch("zips.geojson").then((r) => r.json()).then((g) => (geo = g)).catch(() => {
 
 async function open(zip) {
   $("err").textContent = "";
-  if (!/^1\d{4}$/.test(zip)) { $("err").textContent = "Enter a 5-digit NYC zip, like 11211."; return; }
+  if (!/^1\d{4}$/.test(zip)) { $("err").textContent = "Type a neighborhood like Flushing, or a 5-digit zip."; return; }
   $("lzip").textContent = zip; $("loading").classList.add("on");
   const { data, error } = await sb.rpc("record_lookup", { p_zip: zip });
   if (error || !data) { $("loading").classList.remove("on"); $("err").textContent = error ? "Couldn't reach the data. Try again?" : `No recap for ${zip}. Try a residential NYC zip.`; return; }
