@@ -148,7 +148,7 @@
     <details>
       <summary>Under the hood: it's secretly a data pipeline</summary>
       <ol>
-        <li><b>Ingest.</b> A Supabase Edge Function (<code>ingest-311</code>) pulls 2026 service requests for each of NYC's 178 zip codes from the NYC Open Data 311 API, grouped by complaint type, hour, weekday and month, and caches them in Postgres.</li>
+        <li><b>Ingest.</b> A Supabase Edge Function (<code>ingest-311</code>) pulls 2026 service requests for each of NYC's 177 zip codes from the NYC Open Data 311 API, grouped by complaint type, hour, weekday and month, and caches them in Postgres.</li>
         <li><b>Model.</b> One SQL function, <code>get_recap(zip)</code>, does the stats: <code>percent_rank()</code> windows across every zip, a <b>location quotient</b> (your share of a complaint ÷ the citywide share) to find your block's <i>signature</i>, night share (10pm–4am) vs the city, and per-capita rates using DOHMH population estimates.</li>
         <li><b>Chaos Score</b> = the average of your percentiles for total volume, noise, rats and night share, times 100.</li>
         <li><b>Live.</b> Each recap writes to <code>lookups</code> through a locked-down RPC, and Supabase Realtime streams the room leaderboard to every phone. Row-level security keeps everything read-only to the public.</li>

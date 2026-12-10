@@ -8,7 +8,7 @@ Built at **Supabase Builder Day NYC** (Dec 10, 2026).
 
 It's a data pipeline in a party costume.
 
-1. **Ingest:** `supabase/functions/ingest-311` is a Supabase Edge Function. For each of NYC's 178 zip codes, it pulls 2026 service requests from the [NYC Open Data 311 API](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9) grouped by complaint type, hour, weekday and month, and caches the results in Postgres. It's protected by a key kept in a table only the service role can read.
+1. **Ingest:** `supabase/functions/ingest-311` is a Supabase Edge Function. For each of NYC's 177 zip codes, it pulls 2026 service requests from the [NYC Open Data 311 API](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9) grouped by complaint type, hour, weekday and month, and caches the results in Postgres. It's protected by a key kept in a table only the service role can read.
 2. **Model:** `get_recap(zip)` is a single SQL function (`supabase/migrations`) that computes:
    - `percent_rank()` and `rank()` across all zips for total volume, noise, rats, heat and parking
    - **location quotient** (zip share of a complaint type ÷ citywide share) to find each block's *signature* complaint
