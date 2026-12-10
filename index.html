@@ -25,6 +25,11 @@
   .d { font-family:Anton, Impact, sans-serif; font-weight:400; text-transform:uppercase; letter-spacing:0.005em; line-height:0.9; }
   .lbl { font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; }
   button { font:inherit; cursor:pointer; }
+  ::selection { background:var(--orange); color:var(--ink); }
+  input { caret-color:var(--orange); }
+  :focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
+  .huge, .statline .v, .std .sc, .box .n, .card .chaos .v, .meter .pc, .streets .c { font-variant-numeric:tabular-nums; }
+  .x svg { width:22px; height:22px; stroke:currentColor; stroke-width:2.5; stroke-linecap:square; fill:none; }
 
   /* ---------- home ---------- */
   .home { max-width:600px; margin:0 auto; padding:0 20px 64px; }
@@ -76,13 +81,13 @@
   .bars i.done b { width:100%; }
   .bars i.now b { animation:fill var(--dur, 7s) linear forwards; }
   @keyframes fill { to { width:100%; } }
-  .x { position:absolute; top:max(22px, calc(env(safe-area-inset-top) + 12px)); right:10px; z-index:8; background:none; border:0; color:inherit; font-size:30px; width:44px; height:44px; line-height:1; }
+  .x { position:absolute; top:max(22px, calc(env(safe-area-inset-top) + 12px)); right:10px; z-index:8; background:none; border:0; color:inherit; width:44px; height:44px; display:grid; place-items:center; }
   .slide { position:absolute; inset:0; display:none; flex-direction:column; padding:62px 24px 84px; overflow:hidden; }
   .slide.on { display:flex; animation:in .35s ease-out; }
   @keyframes in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
   .slide .hd { display:flex; justify-content:space-between; gap:10px; padding-bottom:8px; border-bottom:2px solid currentColor; font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; position:relative; z-index:3; }
   .slide .body { margin:auto 0; padding-top:16px; position:relative; z-index:3; }
-  .slide .kick { font-size:13px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; margin-bottom:12px; }
+  .slide .kick { font-size:21px; font-weight:600; line-height:1.2; margin-bottom:8px; }
   .slide h2 { font-size:clamp(52px, 15vw, 96px); margin-bottom:14px; }
   .slide .huge { font-size:clamp(84px, 30vw, 190px); line-height:0.85; }
   .slide p.s { font-size:18px; line-height:1.4; font-weight:500; max-width:32ch; }
@@ -194,7 +199,7 @@
 
 <div class="story" id="story">
   <div class="bars" id="bars"></div>
-  <button class="x" id="close" aria-label="Close">×</button>
+  <button class="x" id="close" aria-label="Close recap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   <div id="slides"></div>
   <div class="tapzone l" id="tapL"></div>
   <div class="tapzone r" id="tapR"></div>
@@ -281,27 +286,27 @@ function play(r, pics) {
   const S = [];
   const cover = pics[0];
   S.push({ cls: "t-blue", html: `${cover ? `<div class="cover-img" style="background-image:url('${esc(cover.src)}')"></div><div class="cover-tint"></div><div class="cover-fade"></div><div class="credit">Photo: ${esc(cover.title)} · Wikipedia</div>` : ""}
-    <div class="body"><div class="kick">2026 season recap</div><h2 class="d" style="font-size:clamp(60px,18vw,120px)">${esc(name)}</h2><p class="s">${esc(r.zip)} · ${esc(boro)}. Your block called 311 a lot this year. We pulled the tape.</p></div>`,
+    <div class="body"><div class="kick">Your 2026 season in</div><h2 class="d" style="font-size:clamp(60px,18vw,120px)">${esc(name)}</h2><p class="s">${esc(r.zip)} · ${esc(boro)}. Your block called 311 a lot this year. We pulled the tape.</p></div>`,
     math: `every 311 service request in 2026 (Jan 1 – Dec 10) where incident_zip = ${esc(r.zip)}` });
-  S.push({ cls: "t-orange", html: `<div class="body"><div class="kick">Calls to 311 this season</div><div class="d huge" data-count="${r.total}">0</div>
+  S.push({ cls: "t-orange", html: `<div class="body"><div class="kick">This season, your zip called 311</div><div class="d huge" data-count="${r.total}">0</div>
     <div class="statline"><div><div class="lbl">NYC rank</div><div class="v">${ord(r.rank.total)}<span style="font-size:16px"> /${r.n_zips}</span></div></div><div><div class="lbl">Per 1k people</div><div class="v">${r.per_1k ? fmt(r.per_1k) : "—"}</div></div><div><div class="lbl">Population</div><div class="v">${r.population ? fmt(Math.round(r.population / 1000)) + "K" : "—"}</div></div></div></div>`,
     math: `rank() over (order by total desc) among zips with ≥300 requests · pop. = DOHMH estimate` });
-  S.push({ cls: "t-paper", html: `<div class="body"><div class="kick" style="color:var(--blue)">Top 5 complaints</div><table class="box"><thead><tr><th></th><th>Complaint</th><th style="text-align:right">Calls</th></tr></thead><tbody>${r.top.map((t, i) => `<tr><td class="r">${i + 1}</td><td><div class="t">${esc(nice(t.type))}</div><div class="bar" style="width:${(t.n / topMax) * 100}%;animation-delay:${i * 0.1}s"></div></td><td class="n">${fmt(t.n)}</td></tr>`).join("")}</tbody></table><p class="s" style="margin-top:18px">${esc(QUIP[top.type] || "Somebody here really cares.")}</p></div>`,
+  S.push({ cls: "t-paper", html: `<div class="body"><div class="kick" style="color:var(--blue)">What your block called about most</div><table class="box"><thead><tr><th></th><th>Complaint</th><th style="text-align:right">Calls</th></tr></thead><tbody>${r.top.map((t, i) => `<tr><td class="r">${i + 1}</td><td><div class="t">${esc(nice(t.type))}</div><div class="bar" style="width:${(t.n / topMax) * 100}%;animation-delay:${i * 0.1}s"></div></td><td class="n">${fmt(t.n)}</td></tr>`).join("")}</tbody></table><p class="s" style="margin-top:18px">${esc(QUIP[top.type] || "Somebody here really cares.")}</p></div>`,
     math: `group by complaint_type, top 5 by count` });
   if (st.all) {
     const rows = [["Most complained-about street", st.all, "calls"], ["Loudest street", st.noise, "noise complaints"], ["Rattiest street", st.rats && st.rats.n >= 5 ? st.rats : null, "rat reports"]].filter((x) => x[1]);
-    S.push({ cls: "t-blue", html: `<div class="body"><div class="kick">Your block's most wanted</div><div class="streets">${rows.map(([l, s, u]) => `<div class="st"><div class="lbl">${l}</div><div class="v">${esc(title(s.street))}</div><div class="c">${fmt(s.n)} ${u}</div></div>`).join("")}</div>${pics.length > 1 ? `<div class="thumbs">${pics.slice(1, 4).map((p) => `<figure style="background-image:url('${esc(p.src)}')"><figcaption>${esc(p.title)}</figcaption></figure>`).join("")}</div>` : ""}</div>`,
+    S.push({ cls: "t-blue", html: `<div class="body"><div class="kick">Your block's most wanted streets</div><div class="streets">${rows.map(([l, s, u]) => `<div class="st"><div class="lbl">${l}</div><div class="v">${esc(title(s.street))}</div><div class="c">${fmt(s.n)} ${u}</div></div>`).join("")}</div>${pics.length > 1 ? `<div class="thumbs">${pics.slice(1, 4).map((p) => `<figure role="img" aria-label="${esc(p.title)}" style="background-image:url('${esc(p.src)}')"><figcaption>${esc(p.title)}</figcaption></figure>`).join("")}</div>` : ""}</div>`,
       math: `group by street_name within ${esc(r.zip)} · photos: Wikipedia articles within 1.5 km` });
   }
-  if (sig) S.push({ cls: "t-ink", html: `<div class="body"><div class="kick" style="color:var(--orange)">Your signature complaint</div><h2 class="d">${esc(nice(sig.type))}</h2><div class="d huge" style="color:var(--orange)">${sig.lq}×</div><p class="s" style="margin-top:12px">more common here than across NYC. Not your biggest problem. Your most <i>you</i> problem.</p></div>`,
+  if (sig) S.push({ cls: "t-ink", html: `<div class="body"><div class="kick" style="color:var(--orange)">Your signature complaint is</div><h2 class="d">${esc(nice(sig.type))}</h2><div class="d huge" style="color:var(--orange)">${sig.lq}×</div><p class="s" style="margin-top:12px">more common here than across NYC. Not your biggest problem. Your most <i>you</i> problem.</p></div>`,
     math: `location quotient = (zip share of type) ÷ (city share of type), types with ≥25 calls` });
   S.push({ cls: "t-navy", html: `<div class="body"><div class="kick">Your block peaks at</div><h2 class="d" style="color:var(--orange)">${hr(ph)}</h2><div class="chart">${hours.map((n, h) => `<i style="background:${h === ph ? "var(--orange)" : (h >= 22 || h < 4) ? "#4f9ad6" : "#ffffff55"};height:${Math.max(2, (n / maxH) * 100)}%;animation-delay:${h * 0.02}s"></i>`).join("")}</div><div class="axis"><span>12A</span><span>6A</span><span>12P</span><span>6P</span><span>11P</span></div><p class="s" style="margin-top:16px"><b>${r.night_share}%</b> of calls come between 10pm and 4am. NYC average: ${r.city_night_share}%.</p></div>`,
     math: `date_extract_hh(created_date) · late-night share beats ${r.pct.night}% of zips` });
-  S.push({ cls: "t-paper", html: `<div class="body"><div class="kick" style="color:var(--blue)">Busiest month</div><h2 class="d" style="color:var(--blue)">${MON[pm]}</h2><div class="chart">${months.map((n, m) => `<i style="background:${m === pm ? "var(--orange)" : "var(--blue)"};height:${Math.max(2, (n / maxM) * 100)}%;animation-delay:${m * 0.04}s"></i>`).join("")}</div><div class="axis"><span>JAN</span><span>JUN</span><span>NOV</span></div><p class="s" style="margin-top:16px">Quietest: <b>${MON[qm]}</b>. Favorite day to complain: <b>${DOW[pd]}</b>.</p></div>`,
+  S.push({ cls: "t-paper", html: `<div class="body"><div class="kick" style="color:var(--blue)">Your busiest month was</div><h2 class="d" style="color:var(--blue)">${MON[pm]}</h2><div class="chart">${months.map((n, m) => `<i style="background:${m === pm ? "var(--orange)" : "var(--blue)"};height:${Math.max(2, (n / maxM) * 100)}%;animation-delay:${m * 0.04}s"></i>`).join("")}</div><div class="axis"><span>JAN</span><span>JUN</span><span>NOV</span></div><p class="s" style="margin-top:16px">Quietest: <b>${MON[qm]}</b>. Favorite day to complain: <b>${DOW[pd]}</b>.</p></div>`,
     math: `date_extract_m / date_extract_dow · December left out (only 10 days so far)` });
-  S.push({ cls: "t-orange", html: `<div class="body"><div class="kick">League rankings</div><div class="meters">${[["Noise", r.pct.noise, r.counts.noise], ["Rats", r.pct.rats, r.counts.rats], ["No heat", r.pct.heat, r.counts.heat], ["Parking", r.pct.parking, r.counts.parking]].map(([l, p, c], i) => `<div class="meter"><div class="top"><span class="nm">${l}</span><span class="pc">${ord(p)} pct</span></div><div class="trk"><div class="fil" style="width:${Math.max(2, p)}%;animation-delay:${i * 0.12}s"></div></div><div class="c">${fmt(c)} calls</div></div>`).join("")}</div></div>`,
+  S.push({ cls: "t-orange", html: `<div class="body"><div class="kick">Where you rank in the league</div><div class="meters">${[["Noise", r.pct.noise, r.counts.noise], ["Rats", r.pct.rats, r.counts.rats], ["No heat", r.pct.heat, r.counts.heat], ["Parking", r.pct.parking, r.counts.parking]].map(([l, p, c], i) => `<div class="meter"><div class="top"><span class="nm">${l}</span><span class="pc">${ord(p)} pct</span></div><div class="trk"><div class="fil" style="width:${Math.max(2, p)}%;animation-delay:${i * 0.12}s"></div></div><div class="c">${fmt(c)} calls</div></div>`).join("")}</div></div>`,
     math: `percent_rank() across ${r.n_zips} zips · noise = every "Noise - *" type` });
-  if (tw) S.push({ cls: "t-blue", map: true, html: `<div class="body"><div class="kick">Your twin across the city</div><h2 class="d" style="font-size:clamp(44px,13vw,80px)">${esc(hood(tw.zip, tw.borough))}</h2><p class="s">${esc(tw.zip)} · ${esc(title(tw.borough))} · <b>${tw.sim}% match.</b> ${tw.sim >= 50 ? "Different borough, same energy." : "Nowhere in NYC is quite like you. This is the closest we found."}</p><div class="map" id="map"></div><div class="legend"><span><i style="background:var(--orange)"></i>${esc(name)}</span><span><i style="background:#fff"></i>${esc(hood(tw.zip, tw.borough))}</span></div>${op ? `<p class="s" style="font-size:15px">Your opposite: <b>${esc(hood(op.zip, op.borough))}</b> (${esc(op.zip)}, ${esc(title(op.borough))}). Different planet.</p>` : ""}</div>`,
+  if (tw) S.push({ cls: "t-blue", map: true, html: `<div class="body"><div class="kick">Your twin across the city is</div><h2 class="d" style="font-size:clamp(44px,13vw,80px)">${esc(hood(tw.zip, tw.borough))}</h2><p class="s">${esc(tw.zip)} · ${esc(title(tw.borough))} · <b>${tw.sim}% match.</b> ${tw.sim >= 50 ? "Different borough, same energy." : "Nowhere in NYC is quite like you. This is the closest we found."}</p><div class="map" id="map"></div><div class="legend"><span><i style="background:var(--orange)"></i>${esc(name)}</span><span><i style="background:#fff"></i>${esc(hood(tw.zip, tw.borough))}</span></div>${op ? `<p class="s" style="font-size:15px">Your opposite: <b>${esc(hood(op.zip, op.borough))}</b> (${esc(op.zip)}, ${esc(title(op.borough))}). Different planet.</p>` : ""}</div>`,
     math: `pgvector: cosine similarity of 40-dim z-scored complaint mixes, nearest zip in another borough` });
   S.push({ cls: "t-ink", html: `<div class="body"><div class="card"><div class="band"><span>BLOCK RECAP '26</span><span>#${esc(r.zip)}</span></div><div class="main"><div><div class="d who">${esc(name)}</div><div class="boro">${esc(boro)}</div></div><div class="chaos"><div class="v">${r.chaos}</div><div class="lbl">Chaos</div></div></div><div class="arch">${esc(r.archetype)}</div><dl><div><dt>Top complaint</dt><dd>${esc(nice(top.type))}</dd></div><div><dt>Signature</dt><dd>${sig ? esc(nice(sig.type)) : "—"}</dd></div><div><dt>Peak hour</dt><dd>${hr(ph)}</dd></div><div><dt>Twin</dt><dd>${tw ? esc(hood(tw.zip, tw.borough)) : "—"}</dd></div><div><dt>Calls</dt><dd>${fmt(r.total)}</dd></div><div><dt>Loudest street</dt><dd>${st.noise ? esc(title(st.noise.street)) : "—"}</dd></div></dl><div class="quip">${esc(ARCH[r.archetype]?.(r) || "")}</div></div><div class="actions"><button id="share">Share my block</button><button class="ghost" id="again">Standings</button></div></div>`,
     math: `chaos = 100 × avg(percentile of total, noise, rats, late-night share)` });
