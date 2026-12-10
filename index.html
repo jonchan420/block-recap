@@ -135,7 +135,7 @@
   .meter .trk { height:12px; background:#0e1a2b26; }
   .meter .fil { height:100%; background:var(--blue); transform-origin:left; animation:grow .9s ease-out both; }
   .meter .c { font-family:"IBM Plex Mono"; font-size:12px; margin-top:4px; opacity:0.8; }
-  .map { height:min(40vh, 320px); margin:12px 0 10px; border:2px solid #fff; background:#dfe6ee; }
+  .map { height:min(40vh, 320px); margin:12px 0 10px; border:2px solid #fff; background:#0A5C99 !important; }
   .leaflet-control-attribution { font-size:9px !important; }
   .legend { display:flex; gap:16px; font-size:12px; font-weight:700; margin-bottom:10px; }
   .legend i { display:inline-block; width:10px; height:10px; margin-right:6px; vertical-align:-1px; border:1px solid var(--ink); }
@@ -192,7 +192,7 @@
       <li><span><b>Chaos Score</b> = 100 × the average of your percentiles for total volume, noise, rats and late-night share.</span></li>
       <li><span><b>Live.</b> Each recap is logged through a locked-down RPC, and Supabase Realtime streams tonight's standings to every phone. Row-level security keeps all data read-only to the public.</span></li>
     </ol>
-    <p>Data: NYC Open Data, 311 Service Requests, Jan 1 – Dec 10, 2026. A zip is where the problem was, not who called. Rankings use zips with 300+ requests. Map tiles © OpenStreetMap contributors © CARTO. Photos from Wikipedia.</p>
+    <p>Data: NYC Open Data, 311 Service Requests, Jan 1 – Dec 10, 2026. A zip is where the problem was, not who called. Rankings use zips with 300+ requests. Map: NYC DOHMH Modified ZIP Code Tabulation Areas. Photos from Wikipedia.</p>
   </section>
   <footer>Built at Supabase Builder Day NYC with Postgres, pgvector, Edge Functions and Realtime. Not affiliated with the City of New York or any team. <a href="https://github.com/jonchan420/block-recap" target="_blank" rel="noopener">Source on GitHub</a></footer>
 </main>
@@ -286,7 +286,7 @@ function play(r, pics) {
   const S = [];
   const cover = pics[0];
   S.push({ cls: "t-blue", html: `${cover ? `<div class="cover-img" style="background-image:url('${esc(cover.src)}')"></div><div class="cover-tint"></div><div class="cover-fade"></div><div class="credit">Photo: ${esc(cover.title)} · Wikipedia</div>` : ""}
-    <div class="body"><div class="kick">Your 2026 season in</div><h2 class="d" style="font-size:clamp(60px,18vw,120px)">${esc(name)}</h2><p class="s">${esc(r.zip)} · ${esc(boro)}. Your block called 311 a lot this year. We pulled the tape.</p></div>`,
+    <div class="body"><div class="kick">Your 2026 season in</div><h2 class="d" style="font-size:clamp(44px,14.5vw,120px)">${esc(name)}</h2><p class="s">${esc(r.zip)} · ${esc(boro)}. Your block called 311 a lot this year. We pulled the tape.</p></div>`,
     math: `every 311 service request in 2026 (Jan 1 – Dec 10) where incident_zip = ${esc(r.zip)}` });
   S.push({ cls: "t-orange", html: `<div class="body"><div class="kick">This season, your zip called 311</div><div class="d huge" data-count="${r.total}">0</div>
     <div class="statline"><div><div class="lbl">NYC rank</div><div class="v">${ord(r.rank.total)}<span style="font-size:16px"> /${r.n_zips}</span></div></div><div><div class="lbl">Per 1k people</div><div class="v">${r.per_1k ? fmt(r.per_1k) : "—"}</div></div><div><div class="lbl">Population</div><div class="v">${r.population ? fmt(Math.round(r.population / 1000)) + "K" : "—"}</div></div></div></div>`,
@@ -306,7 +306,7 @@ function play(r, pics) {
     math: `date_extract_m / date_extract_dow · December left out (only 10 days so far)` });
   S.push({ cls: "t-orange", html: `<div class="body"><div class="kick">Where you rank in the league</div><div class="meters">${[["Noise", r.pct.noise, r.counts.noise], ["Rats", r.pct.rats, r.counts.rats], ["No heat", r.pct.heat, r.counts.heat], ["Parking", r.pct.parking, r.counts.parking]].map(([l, p, c], i) => `<div class="meter"><div class="top"><span class="nm">${l}</span><span class="pc">${ord(p)} pct</span></div><div class="trk"><div class="fil" style="width:${Math.max(2, p)}%;animation-delay:${i * 0.12}s"></div></div><div class="c">${fmt(c)} calls</div></div>`).join("")}</div></div>`,
     math: `percent_rank() across ${r.n_zips} zips · noise = every "Noise - *" type` });
-  if (tw) S.push({ cls: "t-blue", map: true, html: `<div class="body"><div class="kick">Your twin across the city is</div><h2 class="d" style="font-size:clamp(44px,13vw,80px)">${esc(hood(tw.zip, tw.borough))}</h2><p class="s">${esc(tw.zip)} · ${esc(title(tw.borough))} · <b>${tw.sim}% match.</b> ${tw.sim >= 50 ? "Different borough, same energy." : "Nowhere in NYC is quite like you. This is the closest we found."}</p><div class="map" id="map"></div><div class="legend"><span><i style="background:var(--orange)"></i>${esc(name)}</span><span><i style="background:#fff"></i>${esc(hood(tw.zip, tw.borough))}</span></div>${op ? `<p class="s" style="font-size:15px">Your opposite: <b>${esc(hood(op.zip, op.borough))}</b> (${esc(op.zip)}, ${esc(title(op.borough))}). Different planet.</p>` : ""}</div>`,
+  if (tw) S.push({ cls: "t-blue", map: true, html: `<div class="body"><div class="kick">Your twin across the city is</div><h2 class="d" style="font-size:clamp(44px,13vw,80px)">${esc(hood(tw.zip, tw.borough))}</h2><p class="s">${esc(tw.zip)} · ${esc(title(tw.borough))} · <b>${tw.sim}% match.</b> ${tw.sim >= 50 ? "Different borough, same energy." : "Nowhere in NYC is quite like you. This is the closest we found."}</p><div class="map" id="map"></div><div class="legend"><span><i style="background:var(--orange)"></i>${esc(name)}</span><span><i style="background:var(--ink);border-color:#fff"></i>${esc(hood(tw.zip, tw.borough))}</span></div>${op ? `<p class="s" style="font-size:15px">Your opposite: <b>${esc(hood(op.zip, op.borough))}</b> (${esc(op.zip)}, ${esc(title(op.borough))}). Different planet.</p>` : ""}</div>`,
     math: `pgvector: cosine similarity of 40-dim z-scored complaint mixes, nearest zip in another borough` });
   S.push({ cls: "t-ink", html: `<div class="body"><div class="card"><div class="band"><span>BLOCK RECAP '26</span><span>#${esc(r.zip)}</span></div><div class="main"><div><div class="d who">${esc(name)}</div><div class="boro">${esc(boro)}</div></div><div class="chaos"><div class="v">${r.chaos}</div><div class="lbl">Chaos</div></div></div><div class="arch">${esc(r.archetype)}</div><dl><div><dt>Top complaint</dt><dd>${esc(nice(top.type))}</dd></div><div><dt>Signature</dt><dd>${sig ? esc(nice(sig.type)) : "—"}</dd></div><div><dt>Peak hour</dt><dd>${hr(ph)}</dd></div><div><dt>Twin</dt><dd>${tw ? esc(hood(tw.zip, tw.borough)) : "—"}</dd></div><div><dt>Calls</dt><dd>${fmt(r.total)}</dd></div><div><dt>Loudest street</dt><dd>${st.noise ? esc(title(st.noise.street)) : "—"}</dd></div></dl><div class="quip">${esc(ARCH[r.archetype]?.(r) || "")}</div></div><div class="actions"><button id="share">Share my block</button><button class="ghost" id="again">Standings</button></div></div>`,
     math: `chaos = 100 × avg(percentile of total, noise, rats, late-night share)` });
@@ -341,11 +341,10 @@ function drawMap() {
   const el = $("map");
   if (!el || !window.L || !geo || !cur?.twin) return;
   if (el._m) { el._m.invalidateSize(); return; }
-  const m = L.map(el, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false });
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png", { attribution: "© OpenStreetMap © CARTO", subdomains: "abcd", maxZoom: 18 }).addTo(m);
-  L.geoJSON(geo, { style: { color: "#0E1A2B", weight: 0.4, opacity: 0.35, fillOpacity: 0 }, interactive: false }).addTo(m);
+  const m = L.map(el, { attributionControl: false, zoomSnap: 0.25, zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false });
+  L.geoJSON(geo, { style: { color: "#0E1A2B", weight: 0.6, opacity: 0.35, fillColor: "#F3F0E8", fillOpacity: 1 }, interactive: false }).addTo(m);
   const pair = geo.features.filter((f) => f.properties.zip === cur.zip || f.properties.zip === cur.twin.zip);
-  const lyr = L.geoJSON(pair, { interactive: false, style: (f) => f.properties.zip === cur.zip ? { color: "#0E1A2B", weight: 2, fillColor: "#F58426", fillOpacity: 0.95 } : { color: "#0E1A2B", weight: 2, fillColor: "#ffffff", fillOpacity: 0.95 } }).addTo(m);
+  const lyr = L.geoJSON(pair, { interactive: false, style: (f) => f.properties.zip === cur.zip ? { color: "#0E1A2B", weight: 2, fillColor: "#F58426", fillOpacity: 0.95 } : { color: "#0E1A2B", weight: 2, fillColor: "#0E1A2B", fillOpacity: 1 } }).addTo(m);
   m.fitBounds(lyr.getBounds(), { padding: [24, 24] });
   el._m = m;
 }
