@@ -1,4 +1,6 @@
 // Pulls 2026 NYC 311 aggregates for a batch of zips from NYC Open Data and caches them in Postgres.
+// mode "full" (default): complaint types, hours, weekdays, months, borough.
+// mode "streets": zip centroid + most complained-about street overall, for noise, and for rats.
 // Auth: requires the x-ingest-key header to match public.app_secrets('ingest_key') (service-role only table).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -17,7 +19,10 @@ async function soda(params: Record<string, string>) {
   throw new Error(`SODA failed: ${u}`);
 }
 
-async function ingestZip(zip: string, population: number | null) {
+type Item = { zip: string; pop?: number; lat?: number; lon?: number };
+
+async function ingestZip(it: Item) {
+  const { zip } = it;
   const where = `incident_zip='${zip}' AND created_date >= '${SINCE}'`;
   const [types, hours, dows, months, boro] = await Promise.all([
     soda({ $select: "complaint_type, count(*) as n", $where: where, $group: "complaint_type", $limit: "1000" }),
@@ -28,7 +33,7 @@ async function ingestZip(zip: string, population: number | null) {
   ]);
   const total = types.reduce((s: number, t: any) => s + Number(t.n), 0);
   const borough = boro[0]?.borough ?? null;
-  const z = await supabase.from("zips").upsert({ zip, borough, population, total, fetched_at: new Date().toISOString() });
+  const z = await supabase.from("zips").upsert({ zip, borough, population: it.pop ?? null, total, fetched_at: new Date().toISOString() });
   if (z.error) throw z.error;
   const rows = (arr: any[], key: string) => arr.filter((r) => r.k != null).map((r) => ({ zip, [key]: Number(r.k), n: Number(r.n) }));
   const ops = await Promise.all([
@@ -41,19 +46,38 @@ async function ingestZip(zip: string, population: number | null) {
   return { zip, total, borough };
 }
 
+async function ingestStreets(it: Item) {
+  const { zip } = it;
+  const base = `incident_zip='${zip}' AND created_date >= '${SINCE}' AND street_name IS NOT NULL`;
+  const top = (extra: string) => soda({ $select: "street_name, count(*) as n", $where: base + extra, $group: "street_name", $order: "n desc", $limit: "1" });
+  const [all, noise, rats] = await Promise.all([top(""), top(" AND complaint_type like 'Noise%'"), top(" AND complaint_type = 'Rodent'")]);
+  if (it.lat != null && it.lon != null) {
+    const u = await supabase.from("zips").update({ lat: it.lat, lon: it.lon }).eq("zip", zip);
+    if (u.error) throw u.error;
+  }
+  const streets = ([["all", all], ["noise", noise], ["rats", rats]] as [string, any[]][])
+    .filter(([, r]) => r[0]?.street_name)
+    .map(([kind, r]) => ({ zip, kind, street: r[0].street_name, n: Number(r[0].n) }));
+  if (streets.length) {
+    const s = await supabase.from("zip_streets").upsert(streets);
+    if (s.error) throw s.error;
+  }
+  return { zip, streets: streets.length };
+}
+
 Deno.serve(async (req) => {
   const { data: secret } = await supabase.from("app_secrets").select("value").eq("key", "ingest_key").single();
   if (!secret || req.headers.get("x-ingest-key") !== secret.value) {
     return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401 });
   }
   const body = await req.json();
-  const items: { zip: string; pop?: number }[] = (body.zips ?? []).slice(0, 40);
+  const job = body.mode === "streets" ? ingestStreets : ingestZip;
+  const queue: Item[] = (body.zips ?? []).slice(0, 40).filter((i: Item) => /^1\d{4}$/.test(i.zip));
   const results: any[] = [];
-  const queue = items.filter((i) => /^1\d{4}$/.test(i.zip));
   const workers = Array.from({ length: 6 }, async () => {
     while (queue.length) {
       const it = queue.shift()!;
-      try { results.push(await ingestZip(it.zip, it.pop ?? null)); }
+      try { results.push(await job(it)); }
       catch (e) { results.push({ zip: it.zip, error: String(e) }); }
     }
   });
