@@ -15,8 +15,10 @@ It's a data pipeline in a party costume.
    - night share (10pm–4am) vs the city
    - calls per 1,000 residents, using DOHMH Modified ZCTA population estimates
    - **Chaos Score** = 100 × the average of the percentiles for total, noise, rats and night share
-3. **Live:** every recap goes through `record_lookup()`, a locked-down `security definer` RPC, which writes to `lookups`. **Supabase Realtime** streams the room leaderboard and a live presence count to every phone.
-4. **Security:** row-level security is on for every table. The public can only read open data. All writes go through the RPC or the service role.
+3. **Twin:** each zip gets a 40-dimension complaint fingerprint (z-scored shares of the 40 most common complaint types) stored with **pgvector**. `get_extras(zip)` finds the nearest fingerprint in a different borough by cosine distance (your twin) and the farthest (your opposite), plus the most complained-about, loudest and rattiest street.
+4. **Map and photos:** the twin map is drawn from NYC DOHMH zip boundaries with Leaflet (no tile service). Cover and landmark photos come from Wikipedia articles near the zip's centroid.
+5. **Live:** every recap goes through `record_lookup()`, a locked-down `security definer` RPC, which writes to `lookups`. **Supabase Realtime** streams the room leaderboard and a live presence count to every phone.
+6. **Security:** row-level security is on for every table. The public can only read open data. All writes go through the RPC or the service role.
 
 Frontend: one static `index.html` with `supabase-js` from a CDN, hosted on GitHub Pages.
 
