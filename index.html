@@ -251,10 +251,10 @@ async function open(zip) {
   $("lzip").textContent = zip; $("loading").classList.add("on");
   const { data, error } = await sb.rpc("record_lookup", { p_zip: zip });
   if (error || !data) { $("loading").classList.remove("on"); $("err").textContent = error ? "Couldn't reach the data. Try again?" : `No recap for ${zip}. Try a residential NYC zip.`; return; }
-  const pics = data.lat ? await photos(data.lat, data.lon).catch(() => []) : [];
+  const [pics, sv] = await Promise.all([data.lat ? photos(data.lat, data.lon).catch(() => []) : [], streetView(zip)]);
   $("loading").classList.remove("on");
   history.replaceState(null, "", `?zip=${zip}`);
-  play(data, pics);
+  play(data, pics, sv);
   loadBoard(zip);
 }
 
@@ -269,10 +269,21 @@ async function photos(lat, lon) {
     .map((p) => ({ title: p.title, src: p.thumbnail.source }));
 }
 
+// Street View of the zip's most complained-about street, via our Edge Function (Google key stays server-side).
+function streetView(zip) {
+  return new Promise((res) => {
+    const u = `https://rwkailcftfkyawgdmbtg.supabase.co/functions/v1/street-view?zip=${zip}`;
+    const im = new Image(); const t = setTimeout(() => res(null), 4000);
+    im.onload = () => { clearTimeout(t); res(u); };
+    im.onerror = () => { clearTimeout(t); res(null); };
+    im.src = u;
+  });
+}
+
 // ---------- story ----------
 let idx = 0, timer = null, slides = [], cur = null;
 const DUR = 7000;
-function play(r, pics) {
+function play(r, pics, sv) {
   cur = r;
   const name = hood(r.zip, r.borough), boro = title(r.borough || "New York");
   const top = r.top[0] || { type: "—", n: 0 };
@@ -284,8 +295,9 @@ function play(r, pics) {
   const st = r.streets || {};
   const tw = r.twin, op = r.opposite;
   const S = [];
-  const cover = pics[0];
-  S.push({ cls: "t-blue", html: `${cover ? `<div class="cover-img" style="background-image:url('${esc(cover.src)}')"></div><div class="cover-tint"></div><div class="cover-fade"></div><div class="credit">Photo: ${esc(cover.title)} · Wikipedia</div>` : ""}
+  const cover = sv && st.all ? { src: sv, title: `${title(st.all.street)} · Google Street View` } : pics[0] ? { src: pics[0].src, title: `${pics[0].title} · Wikipedia` } : null;
+  const thumbs = sv ? pics.slice(0, 3) : pics.slice(1, 4);
+  S.push({ cls: "t-blue", html: `${cover ? `<div class="cover-img" style="background-image:url('${esc(cover.src)}')"></div><div class="cover-tint"></div><div class="cover-fade"></div><div class="credit">Photo: ${esc(cover.title)}</div>` : ""}
     <div class="body"><div class="kick">Your 2026 season in</div><h2 class="d" style="font-size:clamp(44px,14.5vw,120px)">${esc(name)}</h2><p class="s">${esc(r.zip)} · ${esc(boro)}. Your block called 311 a lot this year. We pulled the tape.</p></div>`,
     math: `every 311 service request in 2026 (Jan 1 – Dec 10) where incident_zip = ${esc(r.zip)}` });
   S.push({ cls: "t-orange", html: `<div class="body"><div class="kick">This season, your zip called 311</div><div class="d huge" data-count="${r.total}">0</div>
@@ -295,7 +307,7 @@ function play(r, pics) {
     math: `group by complaint_type, top 5 by count` });
   if (st.all) {
     const rows = [["Most complained-about street", st.all, "calls"], ["Loudest street", st.noise, "noise complaints"], ["Rattiest street", st.rats && st.rats.n >= 5 ? st.rats : null, "rat reports"]].filter((x) => x[1]);
-    S.push({ cls: "t-blue", html: `<div class="body"><div class="kick">Your block's most wanted streets</div><div class="streets">${rows.map(([l, s, u]) => `<div class="st"><div class="lbl">${l}</div><div class="v">${esc(title(s.street))}</div><div class="c">${fmt(s.n)} ${u}</div></div>`).join("")}</div>${pics.length > 1 ? `<div class="thumbs">${pics.slice(1, 4).map((p) => `<figure role="img" aria-label="${esc(p.title)}" style="background-image:url('${esc(p.src)}')"><figcaption>${esc(p.title)}</figcaption></figure>`).join("")}</div>` : ""}</div>`,
+    S.push({ cls: "t-blue", html: `<div class="body"><div class="kick">Your block's most wanted streets</div><div class="streets">${rows.map(([l, s, u]) => `<div class="st"><div class="lbl">${l}</div><div class="v">${esc(title(s.street))}</div><div class="c">${fmt(s.n)} ${u}</div></div>`).join("")}</div>${thumbs.length ? `<div class="thumbs">${thumbs.map((p) => `<figure role="img" aria-label="${esc(p.title)}" style="background-image:url('${esc(p.src)}')"><figcaption>${esc(p.title)}</figcaption></figure>`).join("")}</div>` : ""}</div>`,
       math: `group by street_name within ${esc(r.zip)} · photos: Wikipedia articles within 1.5 km` });
   }
   if (sig) S.push({ cls: "t-ink", html: `<div class="body"><div class="kick" style="color:var(--orange)">Your signature complaint is</div><h2 class="d">${esc(nice(sig.type))}</h2><div class="d huge" style="color:var(--orange)">${sig.lq}×</div><p class="s" style="margin-top:12px">more common here than across NYC. Not your biggest problem. Your most <i>you</i> problem.</p></div>`,
